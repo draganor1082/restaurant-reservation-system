@@ -4,6 +4,8 @@
 #include "Models/Reservation.hpp"
 #include "Models/Time.hpp"
 #include "Table/Table.hpp"
+#include "Table/VIPTable.hpp"
+#include "Table/RegularTable.hpp"
 
 struct TimeInterval
 {
@@ -70,8 +72,9 @@ class ReservationService
                                                              const Time& endTime) const;
 
     // reservation history
-    std::vector<unsigned int> GetCustomerHistort(unsigned int customerId) const;
+    std::vector<unsigned int> GetCustomerHistory(unsigned int customerId) const;
     std::vector<unsigned int> GetTableHistory(unsigned int tableId) const;
+    std::vector<unsigned int> GetTableReservationsOnDate(unsigned int tableId, const Date& date) const;
 
     // other methods
     bool IsTableAvaible(unsigned int tableId, const Date& date, const Time& startTime, const Time& endTime,

@@ -575,7 +575,7 @@ std::optional<ReservationSuggestion> ReservationService::FindBestReservation(uns
     return bestSuggestion;
 }
 
-std::vector<unsigned int> ReservationService::GetCustomerHistort(unsigned int customerId) const
+std::vector<unsigned int> ReservationService::GetCustomerHistory(unsigned int customerId) const
 {
     auto it = _customerHistory.find(customerId);
     if (it == _customerHistory.end())
@@ -589,6 +589,19 @@ std::vector<unsigned int> ReservationService::GetTableHistory(unsigned int table
     if (it == _tableHistory.end())
         return {};
     return it->second;
+}
+
+std::vector<unsigned int> ReservationService::GetTableReservationsOnDate(unsigned int tableId, const Date& date) const
+{
+    auto tableIt = _tableSchedule.find(tableId);
+    if (tableIt == _tableSchedule.end())
+        return {};
+
+    auto dateIt = tableIt->second.find(date);
+    if (dateIt == tableIt->second.end())
+        return {};
+
+    return dateIt->second;
 }
 
 bool ReservationService::IsTableAvaible(unsigned int tableId, const Date& date, const Time& startTime,

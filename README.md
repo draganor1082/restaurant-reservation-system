@@ -17,14 +17,12 @@ A restaurant reservation management system built with **C++20**. The project foc
 - Date-based reservation indexing for faster availability checks
 - Free time interval search for individual tables
 - Alternative reservation time suggestions based on requested duration and table availability
-- Initial console application structure with main and section menus
-- Menu navigation and console clearing for Windows and Unix-like systems
+- Console application with customer, table, and reservation management workflows
 - Unit tests with GoogleTest and Windows CI with GitHub Actions
 
 ### Planned
 
 - SQLite persistence
-- Complete customer, table, and reservation workflows in the console interface
 - Additional edge-case tests and Linux build verification
 
 ## Technology Stack
@@ -110,9 +108,7 @@ std::unordered_map<unsigned int,
     std::map<Date, std::vector<unsigned int>>> _tableSchedule;
 ```
 
-Availability checks examine only reservations for the requested table and date, rather than its entire history. The lookup takes **O(log D + K)** on average, where `D` is the number of scheduled dates for a table and `K` is the number of reservations on the selected date.
-
-Cancelled reservations are removed from the active schedule but remain in reservation history.
+Availability checks examine only reservations for the requested table and date, rather than its entire history. Cancelled reservations are removed from the active schedule but remain in reservation history.
 
 ### Free Time Intervals and Reservation Suggestions
 
@@ -132,9 +128,8 @@ Workflow: `.github/workflows/ci.yml`
 
 ## Status
 
-**In Development.** Core reservation management, VIP rules, automatic table selection, date-based scheduling, free time interval search, and alternative reservation suggestions are implemented. The initial console application structure and menu navigation are in place. Next priorities: complete the customer, table, and reservation workflows, followed by SQLite persistence.
+**In Development.** Core reservation management, table selection, date-based scheduling, and console workflows are implemented. Data is currently stored in memory; SQLite persistence is the next major step.
 
 ## Author
 
 **Andrii Nesterenko**
-
