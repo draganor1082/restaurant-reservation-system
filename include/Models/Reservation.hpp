@@ -25,6 +25,12 @@ class Reservation
     Time _startTime;
     Time _endTime;
 
+    friend class Database;
+
+    Reservation(unsigned int id, unsigned int customerId, unsigned int tableId, unsigned int guestCount,
+                const Date& date, const Time& startTime, const Time& endTime,
+                ReservationStatus status = ReservationStatus::Confirmed);
+
    public:
     Reservation(unsigned int customerId, unsigned int tableId, unsigned int guestCount, const Date& date,
                 const Time& startTime, const Time& endTime, ReservationStatus status = ReservationStatus::Confirmed);

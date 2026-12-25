@@ -10,6 +10,15 @@ class Customer
 
     inline static unsigned int _totalNumberOfCustomers = 0;
 
+    friend class Database;
+
+    Customer(unsigned int id, const std::string& name, const std::string& phoneNumber, const bool isVip = false)
+        : _id(id), _name(name), _phoneNumber(phoneNumber), _isVIP(isVip)
+    {
+        if (id > _totalNumberOfCustomers)
+            _totalNumberOfCustomers = id;
+    }
+
    public:
     Customer(const std::string& name, const std::string& phoneNumber, const bool isVip = false)
         : _name(name), _phoneNumber(phoneNumber), _isVIP(isVip)

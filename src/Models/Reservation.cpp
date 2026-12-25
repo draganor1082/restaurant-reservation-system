@@ -19,6 +19,29 @@ Reservation::Reservation(unsigned int customerId, unsigned int tableId, unsigned
     _id = ++_nextID;
 }
 
+Reservation::Reservation(unsigned int id, unsigned int customerId, unsigned int tableId, unsigned int guestCount,
+                         const Date& date, const Time& startTime, const Time& endTime, ReservationStatus status)
+    : _id(id),
+      _customerId(customerId),
+      _tableId(tableId),
+      _date(date),
+      _startTime(startTime),
+      _endTime(endTime),
+      _status(status),
+      _guestCount(guestCount)
+{
+    if (id >= _nextID)
+        _nextID = id + 1;
+
+    if (startTime >= endTime)
+        throw std::invalid_argument("End time must be later than start time");
+    else if (customerId == 0 || tableId == 0)
+        throw std::invalid_argument("Invalid arguments");
+    else if (guestCount == 0)
+        throw std::invalid_argument("Guest count must be greater than zero");
+    _id = ++_nextID;
+}
+
 void Reservation::SetTime(const Time& startTime, const Time& endTime)
 {
     if (startTime >= endTime)

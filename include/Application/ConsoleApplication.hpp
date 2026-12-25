@@ -55,7 +55,7 @@ class ConsoleApplication
     void ShowModifyReservationMenu() const;
     void RunModifyReservationMenu();
 
-    //Display utilities
+    // Display utilities
     void PrintReservations(const std::vector<unsigned int>& history) const;
 
     // UI utilities
@@ -68,7 +68,7 @@ class ConsoleApplication
     std::optional<Date> ReadDate(const std::string& promt) const;
     bool ReadNonEmptyLine(const std::string& promt, std::string& value) const;
     std::optional<Time> ReadTime(const std::string& promt) const;
-    
+
     bool ConfirmAction(const std::string& message) const;
 
     // Display utilities
@@ -78,5 +78,10 @@ class ConsoleApplication
     void PrintReservation(const Reservation& reservation) const;
 
    public:
+    ConsoleApplication(
+        const std::string& dbPath,
+        const std::string& schemaPath);  // use first constructor if you want to save data in the database
+    ConsoleApplication();                // use second constructor if you want to keep data in the heap
+
     void Run();
 };

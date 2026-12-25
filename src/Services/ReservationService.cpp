@@ -8,6 +8,16 @@ bool ReservationService::CanCustomerUseTable(const Customer& customer, const Tab
     return true;
 }
 
+ReservationService::ReservationService(const std::string& dbPath, const std::string& schemaPath)
+    : _db(std::make_unique<Database>(dbPath))
+{
+    if (!_db->InitSchema(schemaPath))
+    {
+        throw std::runtime_error("Failed to initialize database schema");
+    }
+    LoadFromDatabase();
+}
+
 bool ReservationService::AddCustomer(const Customer& customer)
 {
     auto [it, inserted] = _customers.emplace(customer.GetId(), customer);
@@ -16,6 +26,9 @@ bool ReservationService::AddCustomer(const Customer& customer)
         return false;
 
     _customerHistory.try_emplace(customer.GetId());
+
+    if (_db)
+        _db->InsertCustomer(customer);
 
     return true;
 }
@@ -51,6 +64,9 @@ bool ReservationService::DeleteCustomer(unsigned int customerId)
 
     _customers.erase(customerIt);
 
+    if (_db)
+        _db->DeleteCustomer(customerId);
+
     return true;
 }
 
@@ -73,6 +89,9 @@ bool ReservationService::AddTable(std::unique_ptr<Table> table)
     _tableHistory.try_emplace(tableId);
     _tableSchedule.try_emplace(tableId);
     _tablesByCapacity[capacity].push_back(tableId);
+
+    if (_db)
+        _db->InsertTable(*it->second);
 
     return true;
 }
@@ -119,6 +138,9 @@ bool ReservationService::DeleteTable(unsigned int tableId)
     _tables.erase(tableIt);
     _tableSchedule.erase(tableId);
 
+    if (_db)
+        _db->DeleteTable(tableId);
+
     return true;
 }
 
@@ -155,6 +177,9 @@ std::optional<unsigned int> ReservationService::CreateReservation(unsigned int c
     _customerHistory[customerId].push_back(reservationId);
     _tableHistory[tableId].push_back(reservationId);
     _tableSchedule[tableId][date].push_back(reservationId);
+
+    if (_db)
+        _db->InsertReservation(*it.first->second);
 
     return reservationId;
 }
@@ -194,6 +219,9 @@ bool ReservationService::CancelReservation(unsigned int reservationId)
         schedule.erase(dateIt);
 
     reservation.SetStatus(ReservationStatus::Cancelled);
+
+    if (_db)
+        _db->UpdateReservation(reservation);
 
     return true;
 }
@@ -254,6 +282,10 @@ bool ReservationService::ChangeReservationTime(unsigned int reservationId, const
 
     reservation.SetDate(date);
     reservation.SetTime(startTime, endTime);
+
+    if (_db)
+        _db->UpdateReservation(reservation);
+
     return true;
 }
 
@@ -297,6 +329,9 @@ bool ReservationService::DeleteReservation(unsigned int reservationId)
 
     _reservations.erase(reservationIt);
 
+    if (_db)
+        _db->DeleteReservation(reservationId);
+
     return true;
 }
 
@@ -336,6 +371,9 @@ bool ReservationService::ChangeReservationCustomer(unsigned int reservationId, u
     std::erase(oldCustomerHistoryIt->second, reservationId);
 
     reservationIt->second->SetCustomerId(newCustomerIt->second.GetId());
+
+    if (_db)
+        _db->UpdateReservation(*reservationIt->second);
 
     return true;
 }
@@ -426,6 +464,9 @@ bool ReservationService::ChangeReservationTable(unsigned int reservationId, unsi
 
     reservation.SetTableId(newTableId);
 
+    if (_db)
+        _db->UpdateReservation(reservation);
+
     return true;
 }
 
@@ -454,6 +495,9 @@ bool ReservationService::ChangeReservationGuestCount(unsigned int reservationId,
         return true;
 
     reservation.SetGuestCount(newGuestCount);
+
+    if (_db)
+        _db->UpdateReservation(reservation);
 
     return true;
 }
@@ -707,4 +751,39 @@ std::vector<TimeInterval> ReservationService::FindFreeIntervals(unsigned int tab
     }
 
     return freeIntervals;
+}
+
+void ReservationService::LoadFromDatabase()
+{
+    _customers = _db->LoadCustomers();
+
+    for (const auto& [id, customer] : _customers)
+        _customerHistory.try_emplace(id);
+
+    for (auto& table : _db->LoadTables())
+    {
+        unsigned int id = table->GetId();
+        unsigned int capacity = table->GetCapacity();
+
+        _tablesByCapacity[capacity].push_back(id);
+        _tables.emplace(id, std::move(table));
+        _tableHistory.try_emplace(id);
+        _tableSchedule.try_emplace(id);
+    }
+
+    for (auto& reservation : _db->LoadReservations())
+    {
+        unsigned int id = reservation->GetId();
+        unsigned int customerId = reservation->GetCustomerId();
+        unsigned int tableId = reservation->GetTableId();
+        Date date = reservation->GetDate();
+
+        _customerHistory[customerId].push_back(id);
+        _tableHistory[tableId].push_back(id);
+
+        if (reservation->GetStatus() == ReservationStatus::Confirmed)
+            _tableSchedule[tableId][date].push_back(id);
+
+        _reservations.emplace(id, std::move(reservation));
+    }
 }

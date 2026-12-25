@@ -75,7 +75,6 @@ void ConsoleApplication::RunCustomersMenu()
         if (!std::getline(std::cin, choice))
             return;
 
-        
         if (choice == "1")
             FindCustomerById();
         else if (choice == "2")
@@ -165,8 +164,8 @@ void ConsoleApplication::AddNewCustomer()
     Pause();
 }
 
-void ConsoleApplication::ViewCustomerReservations() 
-{ 
+void ConsoleApplication::ViewCustomerReservations()
+{
     ClearScreen();
 
     std::cout << "========== CUSTOMER RESERVATIONS ==========\n\n";
@@ -194,12 +193,10 @@ void ConsoleApplication::ViewCustomerReservations()
 
     PrintReservations(history);
     Pause();
-
-
 }
 
-
-void ConsoleApplication::DeleteCustomer() { 
+void ConsoleApplication::DeleteCustomer()
+{
     ClearScreen();
 
     std::cout << "========== DELETE CUSTOMER ==========\n\n";
@@ -249,7 +246,6 @@ void ConsoleApplication::RunTablesMenu()
         if (!std::getline(std::cin, choice))
             return;
 
-        
         if (choice == "1")
             FindTableById();
         else if (choice == "2")
@@ -272,8 +268,8 @@ void ConsoleApplication::RunTablesMenu()
     }
 }
 
-void ConsoleApplication::FindTableById() 
-{ 
+void ConsoleApplication::FindTableById()
+{
     ClearScreen();
     std::cout << "========== FIND TABLE ==========\n\n";
 
@@ -299,9 +295,9 @@ void ConsoleApplication::FindTableById()
     Pause();
 }
 
-void ConsoleApplication::AddRegularTable() 
-{ 
-    ClearScreen(); 
+void ConsoleApplication::AddRegularTable()
+{
+    ClearScreen();
     std::cout << "========== ADD REGULAR TABLE ==========\n\n";
 
     unsigned int capacity;
@@ -319,13 +315,13 @@ void ConsoleApplication::AddRegularTable()
     }
     else
     {
-        std::cout << "\nFailed to add table.\n";    
+        std::cout << "\nFailed to add table.\n";
     }
-                           
+
     Pause();
 }
 
-void ConsoleApplication::AddVIPTable() 
+void ConsoleApplication::AddVIPTable()
 {
     ClearScreen();
     std::cout << "========== ADD VIP TABLE ==========\n\n";
@@ -383,7 +379,6 @@ void ConsoleApplication::ViewTableSchedule()
     PrintReservations(reservationsId);
 
     Pause();
-
 }
 
 void ConsoleApplication::ViewAvailableTimeSlots()
@@ -430,7 +425,7 @@ void ConsoleApplication::ViewAvailableTimeSlots()
     Pause();
 }
 
-void ConsoleApplication::DeleteTable() 
+void ConsoleApplication::DeleteTable()
 {
     ClearScreen();
 
@@ -660,7 +655,6 @@ void ConsoleApplication::CreateReservation()
     {
         std::cout << "\nReservation successfully created!\n";
         std::cout << "Reservation ID: " << *result << '\n';
-
     }
 
     Pause();
@@ -708,7 +702,6 @@ void ConsoleApplication::CreateReservationAutomatically()
     }
     else
     {
-
         std::cout << "\nReservation successfully created!\n";
         std::cout << "Automatically selected table and assigned ID: " << *result << '\n';
     }
@@ -986,8 +979,6 @@ void ConsoleApplication::DeleteReservation()
     Pause();
 }
 
-
-
 void ConsoleApplication::ShowReservationsMenu() const
 {
     std::cout << "==================================================\n";
@@ -1086,15 +1077,14 @@ void ConsoleApplication::RunModifyReservationMenu()
     }
 }
 
-void ConsoleApplication::PrintReservations(const std::vector<unsigned int>& history) const 
-{ 
+void ConsoleApplication::PrintReservations(const std::vector<unsigned int>& history) const
+{
     for (auto reservationId : history)
     {
         const Reservation* reservation = _reservationService.GetReservation(reservationId);
-        
+
         PrintReservation(*reservation);
     }
-       
 }
 
 void ConsoleApplication::ClearScreen() const
@@ -1162,7 +1152,7 @@ bool ConsoleApplication::ConfirmAction(const std::string& message) const
     }
 }
 
-std::optional<Date> ConsoleApplication::ReadDate(const std::string& promt) const 
+std::optional<Date> ConsoleApplication::ReadDate(const std::string& promt) const
 {
     std::string input;
 
@@ -1179,10 +1169,9 @@ std::optional<Date> ConsoleApplication::ReadDate(const std::string& promt) const
         Pause();
         return std::nullopt;
     }
-    
 }
 
-bool ConsoleApplication::ReadNonEmptyLine(const std::string& promt, std::string& value) const 
+bool ConsoleApplication::ReadNonEmptyLine(const std::string& promt, std::string& value) const
 {
     std::cout << promt;
 
@@ -1204,10 +1193,10 @@ bool ConsoleApplication::ReadNonEmptyLine(const std::string& promt, std::string&
 
     value = input.substr(first, last - first + 1);
 
-    return true; 
+    return true;
 }
 
-std::optional<Time> ConsoleApplication::ReadTime(const std::string& promt) const 
+std::optional<Time> ConsoleApplication::ReadTime(const std::string& promt) const
 {
     std::string input;
 
@@ -1224,7 +1213,6 @@ std::optional<Time> ConsoleApplication::ReadTime(const std::string& promt) const
         Pause();
         return std::nullopt;
     }
-
 }
 
 void ConsoleApplication::PrintCustomer(const Customer& customer) const
@@ -1236,7 +1224,7 @@ void ConsoleApplication::PrintCustomer(const Customer& customer) const
 }
 
 const char* ConsoleApplication::GetReservationStatusName(const ReservationStatus status) const
-{ 
+{
     switch (status)
     {
         case (ReservationStatus::Confirmed):
@@ -1250,7 +1238,7 @@ const char* ConsoleApplication::GetReservationStatusName(const ReservationStatus
     }
 }
 
-void ConsoleApplication::PrintTable(const Table& table) const 
+void ConsoleApplication::PrintTable(const Table& table) const
 {
     std::cout << "Table ID: " << table.GetId() << std::endl;
     std::cout << "Type: " << (table.IsVip() ? "VIP\n" : "Regular\n");
@@ -1258,7 +1246,7 @@ void ConsoleApplication::PrintTable(const Table& table) const
     std::cout << "Active: " << (table.IsActive() ? "YES\n" : "NO\n");
 }
 
-void ConsoleApplication::PrintReservation(const Reservation& reservation) const 
+void ConsoleApplication::PrintReservation(const Reservation& reservation) const
 {
     std::cout << "Reservation ID: #" << reservation.GetId() << std::endl;
     std::cout << "Status: " << GetReservationStatusName(reservation.GetStatus()) << std::endl;
@@ -1273,6 +1261,11 @@ void ConsoleApplication::PrintReservation(const Reservation& reservation) const
     else
         std::cout << "Customer: not found\n";
     std::cout << "\n";
+}
+
+ConsoleApplication::ConsoleApplication(const std::string& dbPath, const std::string& schemaPath)
+    : _reservationService(dbPath, schemaPath)
+{
 }
 
 void ConsoleApplication::Run() { RunMainMenu(); }

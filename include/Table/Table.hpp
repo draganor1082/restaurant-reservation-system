@@ -12,6 +12,10 @@ class Table
    protected:
     Table(unsigned int capacity, bool status = true);
 
+    friend class Database;
+
+    Table(unsigned int id, unsigned int capacty, bool isActive);
+
    public:
     Table(const Table& other) = delete;
     Table& operator=(const Table& other) = delete;

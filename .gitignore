@@ -80,3 +80,9 @@ out/
 
 # Personal development notes
 ideas.txt
+
+# Local SQLite database files (keep schema.sql!)
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm

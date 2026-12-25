@@ -1,93 +1,87 @@
 # Restaurant Reservation Management System
 
-A restaurant reservation management system built with **C++20**. The project focuses on reservation scheduling, business rules, efficient table selection, and automated testing.
+A console-based restaurant reservation management system developed in **C++20** with SQLite database integration.
+
+The project focuses on object-oriented design, reservation scheduling, efficient table allocation, business logic, and persistent data storage.
 
 ## Features
 
 ### Implemented
 
-- Customer management, including VIP status
+- Customer management with unique IDs and VIP status
 - Regular and VIP tables with capacity and access restrictions
 - Reservation creation, cancellation, modification, and deletion
 - Date/time validation and prevention of overlapping reservations
-- Reservation reassignment to another customer or table, and changes to guest count
+- Reservation reassignment to another customer or table
+- Guest count modification
 - **Best Fit** table selection and automatic reservation creation
 - Customer and table reservation histories
 - Automatic cleanup of associated reservations when deleting customers or tables
-- Date-based reservation indexing for faster availability checks
-- Free time interval search for individual tables
+- Date-based reservation indexing for efficient availability checks
+- Free time interval calculation for individual tables
 - Alternative reservation time suggestions based on requested duration and table availability
+- SQLite database integration for persistent storage
+- Automatic data loading and synchronization between application entities and the database
 - Console application with customer, table, and reservation management workflows
-- Unit tests with GoogleTest and Windows CI with GitHub Actions
-
-### Planned
-
-- SQLite persistence
-- Additional edge-case tests and Linux build verification
 
 ## Technology Stack
 
 - **Language:** C++20
 - **Build:** CMake
-- **Testing:** GoogleTest, CTest
-- **CI:** GitHub Actions (Windows)
-- **Storage:** STL containers (SQLite planned)
-- **Development:** Visual Studio, Git, GitHub, clang-format
+- **Database:** SQLite
+- **Storage:** STL (`unordered_map`, `map`, `vector`, `unique_ptr`)
+- **Development:** Visual Studio 2026, Git, GitHub, clang-format
 
-## Build and Test
+## Build and Run
 
 ### Requirements
 
 - C++20-compatible compiler
 - CMake
-- Git and internet access to fetch GoogleTest
+- Git and internet access for fetching dependencies
 
-### Build
+### Release Build
 
 ```bash
 cmake -S . -B build
-cmake --build build --config Debug
+cmake --build build --config Release
 ```
 
-### Run Tests
-
-```bash
-ctest --test-dir build -C Debug --output-on-failure
-```
+The application executable is generated as `restaurant.exe` on Windows.
 
 ## Project Structure
 
 ```text
 restaurant-reservation-system/
-├── .github/workflows/    # Windows CI
+├── .github/workflows/
 ├── include/
-│   ├── Application/      # ConsoleApplication interface
-│   ├── Models/           # Customer, Reservation, Date, Time
-│   ├── Services/         # ReservationService interface
-│   ├── Table/            # Table, RegularTable, VIPTable interfaces
-│   └── pch.hpp           # Precompiled header
+│   ├── Application/
+│   ├── Models/
+│   ├── Services/
+│   ├── Table/
+│   └── pch.hpp
 ├── src/
-│   ├── Application/      # ConsoleApplication implementation
-│   ├── Models/           # Model implementations
-│   ├── Services/         # ReservationService implementation
-│   ├── Table/            # Table implementations
-│   └── main.cpp          # Application entry point
-├── Tests/                # GoogleTest test suites
-├── database/             # Reserved for persistence
+│   ├── Application/
+│   ├── Models/
+│   ├── Services/
+│   ├── Table/
+│   └── main.cpp
+├── database/
 ├── CMakeLists.txt
+├── .gitignore
 └── README.md
 ```
 
 ## Architecture
 
-`ReservationService` coordinates the main domain models:
+`ReservationService` coordinates the main domain models and manages relationships between customers, tables, and reservations.
 
-- `Customer` — customer details and VIP status
-- `Table` — polymorphic base for regular and VIP table types
-- `Reservation` — table, customer, date, time, guest count, and status
-- `Date` / `Time` — scheduling value types
+- `Customer` — customer details and VIP status.
+- `Table` — polymorphic base for regular and VIP table types.
+- `Reservation` — table, customer, date, time, guest count, and status.
+- `Date` / `Time` — validated scheduling value types.
 
-Reservations are owned centrally with `std::unique_ptr` and looked up by ID using `std::unordered_map`. History indexes store reservation IDs rather than duplicate objects.
+Reservations are centrally owned using `std::unique_ptr` and looked up by ID through `std::unordered_map`. History indexes store reservation IDs rather than duplicate objects.
 
 ### Table Selection Algorithm
 
@@ -108,7 +102,9 @@ std::unordered_map<unsigned int,
     std::map<Date, std::vector<unsigned int>>> _tableSchedule;
 ```
 
-Availability checks examine only reservations for the requested table and date, rather than its entire history. Cancelled reservations are removed from the active schedule but remain in reservation history.
+Availability checks examine only reservations for the requested table and date rather than iterating through the entire reservation history.
+
+Cancelled reservations are removed from the active schedule but remain in reservation history.
 
 ### Free Time Intervals and Reservation Suggestions
 
@@ -118,17 +114,9 @@ Availability checks examine only reservations for the requested table and date, 
 
 ### Data Persistence
 
-Data is currently stored in memory. SQLite support is planned.
+SQLite provides persistent storage for customers, tables, and reservations.
 
-## Continuous Integration
-
-GitHub Actions builds and runs tests on Windows for pushes and pull requests.
-
-Workflow: `.github/workflows/ci.yml`
-
-## Status
-
-**In Development.** Core reservation management, table selection, date-based scheduling, and console workflows are implemented. Data is currently stored in memory; SQLite persistence is the next major step.
+The application loads stored data on startup and saves changes to the database, preserving application state between executions.
 
 ## Author
 

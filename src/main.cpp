@@ -2,7 +2,7 @@
 
 int main()
 {
-    ConsoleApplication app;
+    ConsoleApplication app("database/restaurant.db", "database/schema.sql");
     app.Run();
     return 0;
 }

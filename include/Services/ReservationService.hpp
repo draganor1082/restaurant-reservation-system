@@ -1,11 +1,12 @@
 #pragma once
+#include "Database/Database.hpp"
 #include "Models/Customer.hpp"
 #include "Models/Date.hpp"
 #include "Models/Reservation.hpp"
 #include "Models/Time.hpp"
+#include "Table/RegularTable.hpp"
 #include "Table/Table.hpp"
 #include "Table/VIPTable.hpp"
-#include "Table/RegularTable.hpp"
 
 struct TimeInterval
 {
@@ -40,7 +41,13 @@ class ReservationService
 
     bool CanCustomerUseTable(const Customer& customer, const Table& table) const;
 
+    // optional DB pointer
+    std::unique_ptr<Database> _db;
+
    public:
+    ReservationService() = default;
+    ReservationService(const std::string& dbPath, const std::string& schemaPath);
+
     // custoner manegment
     bool AddCustomer(const Customer& customer);
     const Customer* GetCustomer(unsigned int idx) const;
@@ -80,4 +87,7 @@ class ReservationService
     bool IsTableAvaible(unsigned int tableId, const Date& date, const Time& startTime, const Time& endTime,
                         std::optional<unsigned int> excludeReservationId = std::nullopt) const;
     std::vector<TimeInterval> FindFreeIntervals(unsigned int tableId, const Date& date) const;
+
+    // DB methods
+    void LoadFromDatabase();
 };
